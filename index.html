@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Horizon Drive: Open-World Exploration</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Canvas for Three.js render -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- LOADING & CHARACTER SELECTION SCREEN -->
+    <div id="setup-screen" class="overlay-screen active">
+        <div class="glass-panel setup-container">
+            <h1 class="game-title">HORIZON DRIVE</h1>
+            <p class="game-subtitle">Open-World Realistic Driving & Exploration</p>
+            
+            <div class="setup-grid">
+                <!-- Character Selection -->
+                <div class="setup-section">
+                    <h3>Select Character</h3>
+                    <div class="character-toggle-group">
+                        <button id="char-male" class="char-btn active" data-gender="male">
+                            <i class="fa-solid fa-person"></i>
+                            <span>Leo (Male)</span>
+                        </button>
+                        <button id="char-female" class="char-btn" data-gender="female">
+                            <i class="fa-solid fa-person-dress"></i>
+                            <span>Lina (Female)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customization Panel -->
+                <div class="setup-section">
+                    <h3>Character Customization</h3>
+                    <div class="custom-item">
+                        <label>Clothing Tone</label>
+                        <div class="color-options" id="clothing-colors">
+                            <div class="color-swatch active" style="background-color: #ff3838;" data-color="#ff3838"></div>
+                            <div class="color-swatch" style="background-color: #3b5998;" data-color="#3b5998"></div>
+                            <div class="color-swatch" style="background-color: #10ac84;" data-color="#10ac84"></div>
+                            <div class="color-swatch" style="background-color: #feca57;" data-color="#feca57"></div>
+                            <div class="color-swatch" style="background-color: #5f27cd;" data-color="#5f27cd"></div>
+                            <div class="color-swatch" style="background-color: #222f3e;" data-color="#222f3e"></div>
+                        </div>
+                    </div>
+                    <div class="custom-item">
+                        <label>Hair Style Color</label>
+                        <div class="color-options" id="hair-colors">
+                            <div class="color-swatch active" style="background-color: #2c3e50;" data-color="#2c3e50"></div>
+                            <div class="color-swatch" style="background-color: #d35400;" data-color="#d35400"></div>
+                            <div class="color-swatch" style="background-color: #f1c40f;" data-color="#f1c40f"></div>
+                            <div class="color-swatch" style="background-color: #7f8c8d;" data-color="#7f8c8d"></div>
+                        </div>
+                    </div>
+                    <div class="custom-item">
+                        <label>Skin Tone</label>
+                        <div class="color-options" id="skin-tones">
+                            <div class="color-swatch active" style="background-color: #ffdbac;" data-color="#ffdbac"></div>
+                            <div class="color-swatch" style="background-color: #f1c27d;" data-color="#f1c27d"></div>
+                            <div class="color-swatch" style="background-color: #e0ac69;" data-color="#e0ac69"></div>
+                            <div class="color-swatch" style="background-color: #8d5524;" data-color="#8d5524"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instructions-section">
+                <h3>Controls Cheat Sheet</h3>
+                <div class="keys-grid">
+                    <div><span class="key-badge">W/A/S/D</span> or <span class="key-badge"><i class="fa-solid fa-arrows-up-down-left-right"></i></span> Walk / Drive</div>
+                    <div><span class="key-badge">Space</span> Jump / Handbrake</div>
+                    <div><span class="key-badge">F</span> Enter / Exit Vehicle</div>
+                    <div><span class="key-badge">C</span> Toggle Camera Angle</div>
+                    <div><span class="key-badge">L</span> Toggle Headlights</div>
+                    <div><span class="key-badge">R</span> Respawn Car</div>
+                    <div><span class="key-badge">V</span> Horn</div>
+                    <div><span class="key-badge">Shift</span> Run / Sprint</div>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="glow-btn">
+                <span>ENTER THE WORLD</span>
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="game-hud" class="hud-container">
+        <!-- TOP HUD: Time, Weather & Perf -->
+        <div class="top-hud">
+            <div class="hud-item glass-card time-card">
+                <i class="fa-regular fa-clock" id="time-icon"></i>
+                <span id="hud-time">12:00</span>
+                <input type="range" id="time-slider" min="0" max="24" step="0.1" value="12" title="Time of Day Slider">
+            </div>
+
+            <div class="hud-item glass-card weather-card">
+                <button class="weather-btn active" data-weather="sunny" title="Sunny"><i class="fa-solid fa-sun"></i></button>
+                <button class="weather-btn" data-weather="rainy" title="Rain"><i class="fa-solid fa-cloud-rain"></i></button>
+                <button class="weather-btn" data-weather="snowy" title="Snow"><i class="fa-solid fa-snowflake"></i></button>
+                <button class="weather-btn" data-weather="foggy" title="Fog"><i class="fa-solid fa-smog"></i></button>
+                <button class="weather-btn" data-weather="stormy" title="Storm"><i class="fa-solid fa-cloud-showers-water"></i></button>
+            </div>
+
+            <div class="hud-item glass-card perf-card">
+                <span id="fps-counter">60 FPS</span>
+            </div>
+        </div>
+
+        <!-- LEFT HUD: Spawn Cars / Edit Mode -->
+        <div class="left-hud">
+            <div class="glass-card panel-card">
+                <h4 class="panel-title"><i class="fa-solid fa-car-side"></i> Garage & Spawning</h4>
+                <div class="vehicle-spawn-grid">
+                    <button class="spawn-btn" data-vehicle="sportscar">
+                        <i class="fa-solid fa-car-sports"></i>
+                        <span>Sports Car</span>
+                    </button>
+                    <button class="spawn-btn" data-vehicle="suv">
+                        <i class="fa-solid fa-car-rear"></i>
+                        <span>SUV</span>
+                    </button>
+                    <button class="spawn-btn" data-vehicle="motorcycle">
+                        <i class="fa-solid fa-motorcycle"></i>
+                        <span>Motorcycle</span>
+                    </button>
+                    <button class="spawn-btn" data-vehicle="truck">
+                        <i class="fa-solid fa-truck"></i>
+                        <span>Delivery Truck</span>
+                    </button>
+                </div>
+                <div class="vehicle-color-pick">
+                    <label>Vehicle Paint Job</label>
+                    <div class="color-options" id="vehicle-colors">
+                        <div class="color-swatch active" style="background-color: #e74c3c;" data-color="#e74c3c"></div>
+                        <div class="color-swatch" style="background-color: #3498db;" data-color="#3498db"></div>
+                        <div class="color-swatch" style="background-color: #f1c40f;" data-color="#f1c40f"></div>
+                        <div class="color-swatch" style="background-color: #2ecc71;" data-color="#2ecc71"></div>
+                        <div class="color-swatch" style="background-color: #9b59b6;" data-color="#9b59b6"></div>
+                        <div class="color-swatch" style="background-color: #111111;" data-color="#111111"></div>
+                        <div class="color-swatch" style="background-color: #ffffff;" data-color="#ffffff"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card panel-card settings-panel-card">
+                <h4 class="panel-title"><i class="fa-solid fa-gears"></i> Engine Settings</h4>
+                <div class="settings-list">
+                    <div class="setting-item">
+                        <span>LOD Streaming Distance</span>
+                        <input type="range" id="lod-slider" min="100" max="600" step="50" value="350">
+                        <span id="lod-val">350m</span>
+                    </div>
+                    <div class="setting-item">
+                        <span>Shadow Quality</span>
+                        <select id="shadow-quality">
+                            <option value="high" selected>High (Soft Shadows)</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Disabled</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <span>Steering Sensitivity</span>
+                        <input type="range" id="steering-sensitivity" min="0.3" max="2.0" step="0.1" value="1.0">
+                        <span id="steer-sens-val">1.0x</span>
+                    </div>
+                    <div class="setting-item toggle-item">
+                        <span>Traffic Simulation</span>
+                        <input type="checkbox" id="traffic-toggle" checked>
+                    </div>
+                </div>
+                <div class="save-load-btns">
+                    <button id="save-btn" class="action-btn"><i class="fa-solid fa-floppy-disk"></i> Save Pos</button>
+                    <button id="load-btn" class="action-btn"><i class="fa-solid fa-rotate-left"></i> Load Pos</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT HUD: Vehicle Speedometer (Visible when driving) -->
+        <div class="right-hud" id="speedometer-container">
+            <div class="glass-card speedometer-card">
+                <div class="speed-ring">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="42" class="ring-bg"></circle>
+                        <circle cx="50" cy="50" r="42" class="ring-fill" id="speedometer-ring" style="stroke-dashoffset: 263.89;"></circle>
+                    </svg>
+                    <div class="speed-details">
+                        <span id="speed-number">0</span>
+                        <span class="speed-unit">KM/H</span>
+                    </div>
+                </div>
+                <div class="gear-indicator" id="gear-indicator">D</div>
+                <div class="dashboard-indicators">
+                    <i class="fa-solid fa-lightbulb" id="indicator-headlights" title="Headlights"></i>
+                    <i class="fa-solid fa-gauge-high" id="indicator-speed" title="Traction Control"></i>
+                    <i class="fa-solid fa-bolt" id="indicator-battery" title="Battery Charge"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM CENTER: Interaction Tip -->
+        <div id="interaction-tip" class="interaction-tip">
+            <span class="key-badge">F</span> <span id="tip-text">Enter Sports Car</span>
+        </div>
+
+        <!-- BOTTOM HUD: Minimap & Compass -->
+        <div class="bottom-hud">
+            <!-- Minimap -->
+            <div class="glass-card minimap-card">
+                <div id="minimap-viewport">
+                    <canvas id="minimap-canvas" width="160" height="160"></canvas>
+                    <div id="minimap-player"></div>
+                </div>
+                <div id="compass">N</div>
+            </div>
+        </div>
+
+        <!-- MOBILE TOUCH CONTROLS (Only visible on touch screens) -->
+        <div id="mobile-controls-walk" class="mobile-controls-overlay">
+            <div id="joystick-zone">
+                <div id="joystick-base">
+                    <div id="joystick-knob"></div>
+                </div>
+            </div>
+            <div class="mobile-action-buttons">
+                <button id="mobile-btn-jump" class="mobile-btn"><i class="fa-solid fa-angles-up"></i></button>
+                <button id="mobile-btn-run" class="mobile-btn"><i class="fa-solid fa-gauge-high"></i></button>
+                <button id="mobile-btn-enter" class="mobile-btn"><i class="fa-solid fa-door-open"></i></button>
+            </div>
+        </div>
+
+        <div id="mobile-controls-drive" class="mobile-controls-overlay">
+            <div class="mobile-steer-zone">
+                <button id="mobile-btn-left" class="mobile-btn steer-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                <button id="mobile-btn-right" class="mobile-btn steer-btn"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="mobile-pedals-zone">
+                <button id="mobile-btn-reverse" class="mobile-btn pedal-btn reverse"><i class="fa-solid fa-arrow-down"></i></button>
+                <button id="mobile-btn-brake" class="mobile-btn pedal-btn handbrake"><i class="fa-solid fa-circle-stop"></i></button>
+                <button id="mobile-btn-forward" class="mobile-btn pedal-btn gas"><i class="fa-solid fa-arrow-up"></i></button>
+            </div>
+            <div class="mobile-car-actions">
+                <button id="mobile-btn-exit" class="mobile-btn"><i class="fa-solid fa-right-from-bracket"></i></button>
+                <button id="mobile-btn-lights" class="mobile-btn"><i class="fa-solid fa-lightbulb"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Load Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Load OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <!-- Load custom modules -->
+    <script src="input.js"></script>
+    <script src="entities.js"></script>
+    <script src="world.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
